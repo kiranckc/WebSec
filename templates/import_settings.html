@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Settings - cysecvulTN Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card border-glow fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-database-fill-up text-accent me-2"></i>Import Configuration Settings</h4>
+                    <span class="badge bg-secondary rounded-pill font-monospace">deserialize</span>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <p class="text-muted">Restore your custom system theme and preferences by importing a base64 encoded preference object below.</p>
+                    
+                    <form action="{{ url_for('main.import_settings') }}" method="POST" class="mb-4">
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <div class="mb-4">
+                            <label for="settings_payload" class="form-label text-muted">Base64 Preference Data</label>
+                            <textarea class="form-control bg-dark-input border-secondary text-white font-monospace" id="settings_payload" name="payload" rows="5" placeholder="Paste base64 settings payload here..." required></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-accent font-outfit shadow-accent py-3">
+                                <i class="bi bi-cloud-download-fill me-1"></i> Import Preferences
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-info border border-info bg-dark-alert mt-4 mb-0" role="alert">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+                            <div>
+                                <h6 class="alert-heading text-white fw-bold mb-1">A08 Unsafe Deserialization Lab Context</h6>
+                                <p class="mb-0 small text-muted">
+                                    <strong>Vulnerable Mode:</strong> Automatically deserializes user input using python's `pickle.loads()`. Submit a pickled payload designed to trigger RCE to run host shell code. <br>
+                                    <strong>Secure Mode:</strong> Safely processes parameters using JSON structure decoding (`json.loads()`).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

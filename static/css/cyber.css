@@ -1,0 +1,518 @@
+/*
+ * cyber.css - Base Cyberpunk/Hacker Operations Center Theme
+ * Primary Color: #00ff9d (Neon Green)
+ * Secondary Color: #00eaff (Cyan)
+ * Accent Color: #ff003c (Red/Magenta)
+ * Background: #05080d (Dark Cyber-Space)
+ * Card: #0c1117 (Semi-Transparent Charcoal)
+ */
+
+:root {
+    --primary: #00ff9d;
+    --primary-glow: rgba(0, 255, 157, 0.4);
+    --primary-soft: rgba(0, 255, 157, 0.1);
+    
+    --secondary: #00eaff;
+    --secondary-glow: rgba(0, 234, 255, 0.4);
+    
+    --accent: #ff003c;
+    --accent-glow: rgba(255, 0, 60, 0.5);
+    
+    --bg-dark: #05080d;
+    --bg-card: rgba(12, 17, 23, 0.7);
+    --border-color: rgba(0, 255, 157, 0.2);
+    --border-accent: rgba(255, 0, 60, 0.3);
+    
+    --text-main: #e2e8f0;
+    --text-muted: #64748b;
+    --text-cyber: #00ff9d;
+    
+    --font-cyber: 'Orbitron', sans-serif;
+    --font-mono: 'Share Tech Mono', 'JetBrains Mono', monospace;
+    --font-tech: 'Rajdhani', sans-serif;
+}
+
+/* Global Reset & Futuristic Backgrounds */
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-tech);
+    letter-spacing: 0.5px;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+}
+
+/* Canvas Background containers */
+#matrix-canvas, #particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -2;
+    pointer-events: none;
+}
+
+#particles-canvas {
+    z-index: -1;
+}
+
+/* Cyber CRT scan lines and overlay effects */
+body::after {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    aspect-ratio: 16/9;
+    z-index: 9999;
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+    opacity: 0.45;
+}
+
+/* Scanning laser sweep line */
+.scanner-line {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+    box-shadow: 0 0 12px var(--primary);
+    z-index: 9998;
+    pointer-events: none;
+    animation: laserScan 6s linear infinite;
+    opacity: 0.7;
+}
+
+@keyframes laserScan {
+    0% { top: -10px; }
+    100% { top: 100%; }
+}
+
+/* Scrollbar customizations */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+    border: 1px solid rgba(0, 255, 157, 0.1);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+}
+
+/* Typography styles */
+.font-cyber {
+    font-family: var(--font-cyber);
+}
+.font-mono {
+    font-family: var(--font-mono);
+}
+.text-cyber {
+    color: var(--primary) !important;
+    text-shadow: 0 0 6px var(--primary-glow);
+}
+.text-accent-cyber {
+    color: var(--accent) !important;
+    text-shadow: 0 0 6px var(--accent-glow);
+}
+.text-cyan-cyber {
+    color: var(--secondary) !important;
+    text-shadow: 0 0 6px var(--secondary-glow);
+}
+
+/* Glassmorphism Cyber-Cards */
+.cyber-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.05), inset 0 0 15px rgba(0, 255, 157, 0.02);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.cyber-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--primary);
+    border-left: 2px solid var(--primary);
+}
+
+.cyber-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-bottom: 2px solid var(--primary);
+    border-right: 2px solid var(--primary);
+}
+
+.cyber-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.2), inset 0 0 10px rgba(0, 255, 157, 0.05);
+    transform: translateY(-2px);
+}
+
+.cyber-card.accent-card {
+    border-color: var(--border-accent);
+}
+.cyber-card.accent-card::before, .cyber-card.accent-card::after {
+    border-color: var(--accent);
+}
+.cyber-card.accent-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(255, 0, 60, 0.25);
+}
+
+/* Cyber buttons with glitched magnetic style hover */
+.cyber-btn {
+    font-family: var(--font-cyber);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 0.75rem 1.75rem;
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 8px rgba(0, 255, 157, 0.15);
+    border-radius: 2px;
+}
+
+.cyber-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.2), transparent);
+    transition: all 0.4s ease;
+}
+
+.cyber-btn:hover::before {
+    left: 100%;
+}
+
+.cyber-btn:hover {
+    background: var(--primary);
+    color: var(--bg-dark);
+    box-shadow: 0 0 20px var(--primary-glow);
+    text-shadow: none;
+    transform: scale(1.03);
+}
+
+.cyber-btn-accent {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(255, 0, 60, 0.15);
+}
+.cyber-btn-accent:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* Audio control UI pill widget */
+.audio-toggle-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: rgba(12, 17, 23, 0.8);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    color: var(--primary);
+    box-shadow: 0 0 10px rgba(0, 255, 157, 0.1);
+    transition: all 0.3s ease;
+}
+.audio-toggle-widget:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.3);
+}
+
+/* Glitch Animations keyframes */
+.glitch-text {
+    position: relative;
+    animation: textGlitch 4s infinite;
+}
+
+@keyframes textGlitch {
+    0%, 95%, 100% {
+        text-shadow: none;
+        transform: none;
+    }
+    96% {
+        text-shadow: -2px 0 var(--accent), 2px 0 var(--secondary);
+        transform: translate(-1px, 1px);
+    }
+    97% {
+        text-shadow: 2px 0 var(--accent), -2px 0 var(--secondary);
+        transform: translate(2px, -1px);
+    }
+    98% {
+        text-shadow: -2px 0 var(--primary), 2px 0 var(--accent);
+        transform: translate(-2px, 2px);
+    }
+    99% {
+        text-shadow: 1px 0 var(--secondary), -1px 0 var(--primary);
+        transform: translate(1px, -2px);
+    }
+}
+
+/* Blinking Cursor Simulation */
+.cursor-blink {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background-color: var(--primary);
+    margin-left: 4px;
+    animation: cursorBlink 1s step-end infinite;
+}
+
+@keyframes cursorBlink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+/* Custom layout wrappers */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.main-content {
+    flex-grow: 1;
+    padding: 2.5rem 2.5rem 2.5rem 3.5rem; /* Additional left padding for toggle button room */
+    margin-left: 0;
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    z-index: 10;
+}
+
+.main-content.no-sidebar {
+    margin-left: 0;
+    padding: 2.5rem;
+}
+
+/* Cyber Form Inputs */
+.cyber-input {
+    background: rgba(5, 8, 13, 0.8) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    font-family: var(--font-mono) !important;
+    border-radius: 2px !important;
+    box-shadow: inset 0 0 5px rgba(0, 255, 157, 0.05) !important;
+    transition: all 0.3s ease !important;
+}
+
+.cyber-input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 10px var(--primary-glow), inset 0 0 5px rgba(0, 255, 157, 0.1) !important;
+    outline: none !important;
+}
+
+.input-group-text.cyber-addon {
+    background: rgba(12, 17, 23, 0.9);
+    border: 1px solid var(--border-color);
+    color: var(--primary);
+    border-radius: 2px;
+}
+
+/*
+ * Bootstrap Elements Cyber Overrides Mapping
+ * These rules automatically style generic Bootstrap elements to match the Cyber Operations UI
+ */
+
+/* General Card Override */
+.card, .glass-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.05) !important;
+    border-radius: 4px !important;
+    position: relative !important;
+    overflow: hidden !important;
+    backdrop-filter: blur(10px) !important;
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+}
+
+.card::before, .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--primary);
+    border-left: 2px solid var(--primary);
+}
+
+.card::after, .glass-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-bottom: 2px solid var(--primary);
+    border-right: 2px solid var(--primary);
+}
+
+.card:hover, .glass-card:hover {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.2) !important;
+}
+
+/* Card Header & Footer Override */
+.card-header {
+    background: rgba(12, 17, 23, 0.9) !important;
+    border-bottom: 1px dashed var(--border-color) !important;
+    font-family: var(--font-cyber);
+    color: var(--primary) !important;
+    letter-spacing: 1px;
+}
+
+/* Input Fields Override */
+.form-control, .form-select {
+    background: rgba(5, 8, 13, 0.85) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    font-family: var(--font-mono) !important;
+    border-radius: 2px !important;
+    transition: all 0.3s ease !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 10px var(--primary-glow) !important;
+}
+
+/* Input addons */
+.input-group-text {
+    background: rgba(12, 17, 23, 0.9) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--primary) !important;
+}
+
+/* Buttons Override */
+.btn-accent, .btn-primary {
+    font-family: var(--font-cyber);
+    text-transform: uppercase;
+    background: transparent !important;
+    color: var(--primary) !important;
+    border: 1px solid var(--primary) !important;
+    box-shadow: 0 0 8px rgba(0, 255, 157, 0.15) !important;
+    border-radius: 2px !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-accent:hover, .btn-primary:hover {
+    background: var(--primary) !important;
+    color: var(--bg-dark) !important;
+    box-shadow: 0 0 20px var(--primary-glow) !important;
+}
+
+.btn-outline-light {
+    font-family: var(--font-cyber);
+    text-transform: uppercase;
+    background: transparent !important;
+    color: var(--secondary) !important;
+    border: 1px solid var(--secondary) !important;
+    box-shadow: 0 0 8px rgba(0, 234, 255, 0.15) !important;
+    border-radius: 2px !important;
+}
+
+.btn-outline-light:hover {
+    background: var(--secondary) !important;
+    color: var(--bg-dark) !important;
+    box-shadow: 0 0 20px var(--secondary-glow) !important;
+}
+
+/* Table overrides */
+.table {
+    --bs-table-bg: transparent !important;
+    color: var(--text-main) !important;
+    border-collapse: separate !important;
+    border-spacing: 0 6px !important;
+}
+
+.table thead th {
+    font-family: var(--font-cyber);
+    color: var(--primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+
+.table tbody tr {
+    background: rgba(12, 17, 23, 0.8) !important;
+    transition: all 0.2s ease !important;
+}
+
+.table tbody tr:hover {
+    background: rgba(0, 255, 157, 0.05) !important;
+}
+
+.table tbody td {
+    border-top: 1px solid var(--border-color) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    font-family: var(--font-mono) !important;
+}
+
+/* Alert override */
+.alert {
+    background: rgba(12, 17, 23, 0.9) !important;
+    border: 1px solid var(--border-color) !important;
+    color: #fff !important;
+}
+
+.alert-danger {
+    border-color: var(--accent) !important;
+}
+
+/* Modal override */
+.modal-content {
+    background: rgba(12, 17, 23, 0.95) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 0 30px var(--primary-glow) !important;
+    backdrop-filter: blur(15px) !important;
+}
+
+.modal-header {
+    border-bottom: 1px dashed var(--border-color) !important;
+}
+
+.modal-footer {
+    border-top: 1px dashed var(--border-color) !important;
+}
+

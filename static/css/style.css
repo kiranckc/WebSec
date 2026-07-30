@@ -1,0 +1,462 @@
+/* Custom Premium CSS variables for cysecvulTN web application */
+:root {
+    --bg-dark: #0a0e17;
+    --bg-card: rgba(18, 26, 43, 0.75);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(0, 242, 254, 0.25);
+    
+    /* Harmonious gradients & theme colors */
+    --accent-start: #00f2fe;
+    --accent-end: #4facfe;
+    --secondary-start: #f857a6;
+    --secondary-end: #ff5858;
+    
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    
+    /* Custom alerts & status colors */
+    --color-admin: #00f2fe;
+    --color-user: #a78bfa;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Background elements for depth */
+body::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(0, 242, 254, 0.04) 0%, rgba(0,0,0,0) 70%);
+    z-index: -1;
+}
+
+body::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -10%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, rgba(248, 87, 166, 0.03) 0%, rgba(0,0,0,0) 70%);
+    z-index: -1;
+}
+
+/* Typography styles */
+.font-outfit {
+    font-family: 'Outfit', sans-serif;
+}
+.fw-extrabold {
+    font-weight: 800;
+}
+
+.text-accent {
+    color: #00f2fe;
+    background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.text-secondary-color {
+    color: #f857a6;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 50%, var(--secondary-start) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Custom Navbar styling (Glassmorphism) */
+.custom-navbar {
+    background-color: rgba(10, 14, 23, 0.8) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    padding: 0.8rem 0;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.brand-icon {
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.5));
+}
+
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    position: relative;
+    padding: 0.5rem 1rem !important;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--text-primary) !important;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 1rem;
+    right: 1rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    border-radius: 2px;
+}
+
+/* Premium Buttons */
+.btn-accent {
+    background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+    color: #05080e !important;
+    font-weight: 600;
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.btn-accent:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+}
+
+.btn-accent:active {
+    transform: translateY(0);
+}
+
+.shadow-accent {
+    box-shadow: 0 4px 20px rgba(0, 242, 254, 0.2);
+}
+
+.btn-outline-light {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.02);
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 242, 254, 0.15);
+}
+
+.border-glow {
+    border: 1px solid var(--border-glow) !important;
+    box-shadow: 0 0 20px rgba(0, 242, 254, 0.05);
+}
+
+/* Form Styles */
+.bg-dark-input {
+    background-color: rgba(9, 14, 25, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--text-primary) !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bg-dark-input:focus {
+    border-color: #00f2fe !important;
+    box-shadow: 0 0 8px rgba(0, 242, 254, 0.2) !important;
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Dropdown Menu (Glassmorphism dark theme) */
+.custom-dropdown-btn {
+    border-color: var(--border-color);
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.custom-dropdown-menu {
+    background: rgba(14, 20, 36, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    padding: 0.5rem !important;
+}
+
+.custom-dropdown-menu .dropdown-item {
+    color: var(--text-secondary) !important;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.custom-dropdown-menu .dropdown-item:hover {
+    color: var(--text-primary) !important;
+    background-color: rgba(0, 242, 254, 0.08) !important;
+}
+
+.dropdown-dark option {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+}
+
+.text-danger-custom {
+    color: #ff5858 !important;
+}
+.text-danger-custom:hover {
+    background-color: rgba(255, 88, 88, 0.08) !important;
+}
+
+/* Role Badges */
+.role-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+}
+.bg-admin {
+    background-color: rgba(0, 242, 254, 0.15) !important;
+    color: var(--color-admin) !important;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+}
+.bg-user {
+    background-color: rgba(167, 139, 250, 0.15) !important;
+    color: var(--color-user) !important;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.shadow-admin-sm {
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+}
+.shadow-user-sm {
+    box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
+}
+
+/* Dashboard Profile Avatar */
+.profile-avatar-wrapper {
+    width: 100px;
+    height: 100px;
+}
+
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    border: 3px solid rgba(255, 255, 255, 0.05);
+}
+
+.bg-gradient-glow {
+    background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+    box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+}
+
+/* Tiles & Alerts */
+.bg-dark-tile {
+    background-color: rgba(9, 14, 25, 0.4);
+}
+.bg-dark-alert {
+    background-color: rgba(13, 110, 253, 0.05) !important;
+}
+
+/* Alerts customizations */
+.custom-alert {
+    background: rgba(20, 26, 42, 0.8);
+    backdrop-filter: blur(10px);
+    border-left: 4px solid var(--accent-end);
+    border-top: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.alert-danger.custom-alert {
+    border-left-color: #ff5858;
+}
+
+.alert-success.custom-alert {
+    border-left-color: #4ade80;
+}
+
+.alert-info.custom-alert {
+    border-left-color: #3b82f6;
+}
+
+/* Animation Utilities */
+.fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Feature icon wrapper */
+.feature-icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feature-card:hover .feature-icon-wrapper {
+    background: rgba(0, 242, 254, 0.05);
+    border-color: rgba(0, 242, 254, 0.2);
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+}
+
+.icon-header {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.bg-accent-soft {
+    background-color: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.2);
+}
+
+/* Hero elements */
+.hero-section {
+    background: radial-gradient(ellipse at center, rgba(14, 25, 46, 0.8) 0%, rgba(10, 14, 23, 1) 100%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 6rem 0;
+}
+
+.hover-accent:hover {
+    color: #00f2fe !important;
+}
+
+/* Footer structure */
+.footer {
+    border-top: 1px solid var(--border-color);
+    background-color: rgba(6, 10, 17, 0.5);
+}
+
+/* Custom Admin and Tab Styles */
+.nav-tabs {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-secondary) !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    transition: all 0.3s ease;
+    border-radius: 0 !important;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text-primary) !important;
+    border-bottom: 2px solid rgba(0, 242, 254, 0.3) !important;
+}
+
+.nav-tabs .nav-link.active {
+    color: #00f2fe !important;
+    border-bottom: 2px solid #00f2fe !important;
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+/* Custom scrollbars for code/log viewers */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(10, 14, 23, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 242, 254, 0.2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 242, 254, 0.4);
+}
+
+/* Custom Accordion for Lab Guide */
+.custom-accordion .accordion-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.custom-accordion .accordion-button {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-weight: 600;
+}
+
+.custom-accordion .accordion-button::after {
+    filter: invert(1);
+}
+
+.custom-accordion .accordion-button:not(.collapsed) {
+    color: #00f2fe !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+}
+
+.custom-accordion .accordion-body {
+    background: rgba(10, 14, 23, 0.4);
+}
+
+

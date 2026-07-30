@@ -1,0 +1,39 @@
+<!-- Cyberpunk Page Load Transition Screen Overlay -->
+<div id="cyber-page-loader" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #05080d; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace;">
+    
+    <!-- Rotating Hexagon -->
+    <div class="loader-hex-container mb-4" style="position: relative; width: 120px; height: 120px;">
+        <div class="hex-ring" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px dashed var(--primary); border-radius: 50%; animation: spinHex 6s linear infinite; box-shadow: 0 0 15px rgba(0, 255, 157, 0.2);"></div>
+        <div class="hex-ring-inner" style="position: absolute; top: 15px; left: 15px; width: 90px; height: 90px; border: 2px solid var(--secondary); border-radius: 50%; animation: spinHexReverse 4s linear infinite; opacity: 0.6;"></div>
+        <div class="loader-core" style="position: absolute; top: 40px; left: 40px; width: 40px; height: 40px; background: var(--primary); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); animation: pulseHexCore 1.5s ease-in-out infinite; box-shadow: 0 0 20px var(--primary);"></div>
+    </div>
+
+    <!-- Decrypting details log text -->
+    <div class="text-center" style="width: 320px;">
+        <h4 class="font-cyber text-white mb-2" style="font-size: 1rem; letter-spacing: 2px;">ESTABLISHING SECURE CONNECTION</h4>
+        
+        <div class="progress-bar-container mb-3" style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; position: relative;">
+            <div id="loaderFill" style="width: 0%; height: 100%; background: var(--primary); box-shadow: 0 0 8px var(--primary); transition: width 0.1s ease;"></div>
+        </div>
+
+        <div class="d-flex justify-content-between text-muted" style="font-size: 0.8rem;">
+            <span id="loaderTextLog">Decrypting Session...</span>
+            <span id="loaderPercent" class="text-cyber fw-bold">0%</span>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spinHex {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes spinHexReverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+@keyframes pulseHexCore {
+    0%, 100% { transform: scale(0.9); opacity: 0.7; }
+    50% { transform: scale(1.1); opacity: 1; }
+}
+</style>

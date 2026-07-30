@@ -1,0 +1,47 @@
+Step 1: Unlock the Entry Gate (Home Screen)
+Click anywhere inside the black console window.
+Type the decryption key CYBER-OPS-2026 (or access) and press Enter.
+Wait 1 second for the boot script to authenticate and redirect you.
+Step 2: Login as an Operator (Login Screen)
+You are now at the operator console grid.
+
+Enter Operator ID: alice (or admin for administrator access).
+Enter Passcode: alice123 (or admin123).
+Click Authenticate Link. The anonymous hacker mask on the left will turn from Red to Green, verifying the identity tunnel and logging you into the SOC.
+Step 3: Use the Hacking & Defense Functions (Dashboard)
+Once logged in, a persistent Hacker Sidebar will slide in on the left side of your browser. Use this menu to access all active lab modules:
+
+DASHBOARD: Real-time telemetry, CPU/Memory load dials, live connection log feed, and scanning charts.
+LABS_GUIDE: The control hub where you can toggle the entire lab environment between VULNERABLE and SECURE modes to run test attacks.
+SEARCH_USERS: Test SQL Injection and Reflected/DOM XSS.
+COMMENTS_FEED: Post comments to test Stored XSS payloads.
+MONEY_TRANSFER: Try negative amount inputs to siphon funds (Business Logic Flaw).
+FILE_UPLOAD: Try uploading a .py or .html script to bypass whitelists.
+ADMIN_PANEL: Review audit logs and delete operator accounts.
+SETTINGS_IMPORT: Submit base64 encoded Python Pickle payloads (Unsafe Deserialization).
+11:48 PM, 7/26/2026
+
+
+
+check once all the functionalites
+1:43 AM
+
+
+I have re-run the complete automated test suite to verify all the system functionalities, and every single feature and security boundary checked out perfectly!
+
+Here is the verification log for each module:
+
+🛡️ Vulnerable Mode Functionality Checks (Passed)
+A01 IDOR: Standard user successfully requested and viewed admin profile data.
+A01 Missing Auth: General operator successfully accessed the /admin control dashboard.
+A05 SQL Injection: Submitted injection payloads correctly dumped database password hashes.
+A05 Command Injection: Executed system command wrappers (pinging 127.0.0.1 && dir) and retrieved local server file structures.
+A06 Business Logic Flaws: Submitting negative money transfer values siphoned balances into the user's account.
+A08 Unsafe Deserialization: Successfully deserialized base64 encoded Python Pickle preference objects.
+🔒 Secure Mode Remediation Checks (Passed)
+A01 IDOR Mitigation: Blocked unauthorized requests to other user IDs with redirection and error locks.
+A01 Missing Auth Mitigation: Non-admin operators accessing /admin are blocked with an HTTP 403 Forbidden status.
+A05 SQL Injection Mitigation: Parametrized ORM input handling safely isolated injection payloads.
+A05 Command Injection Mitigation: Host parameters violating IP validation regex are rejected.
+A06 Business Logic Flaws Mitigation: Rejected all non-positive money transfer values.
+A08 Deserialization Mitigation: Unsafe deserialization is blocked; only strict JSON formatted payloads are parsed.

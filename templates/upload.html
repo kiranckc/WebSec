@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}File Upload - cysecvulTN OWASP Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Upload Form Card -->
+        <div class="col-lg-5">
+            <div class="card glass-card border-glow fade-in sticky-lg-top" style="top: 100px; z-index: 10;">
+                <div class="card-header bg-transparent border-secondary py-3">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-cloud-arrow-up text-accent me-2"></i>Upload Document</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('upload.upload') }}" method="POST" enctype="multipart/form-data" class="needs-validation" id="uploadForm" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <div class="mb-4">
+                            <label for="fileInput" class="form-label text-muted">Choose File</label>
+                            <input type="file" class="form-control bg-dark-input border-secondary text-white" id="fileInput" name="file" required>
+                            <div class="invalid-feedback">Please select a file to upload.</div>
+                            <div class="form-text text-secondary-color small mt-2">
+                                <strong>Allowed file types:</strong> PNG, JPG, JPEG, GIF, PDF, TXT.<br>
+                                <strong>Maximum size:</strong> 16 MB.
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-accent font-outfit shadow-accent py-3">
+                                <i class="bi bi-file-earmark-arrow-up-fill me-1"></i> Upload File
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- User's Uploaded Files -->
+        <div class="col-lg-7">
+            <div class="card glass-card fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-folder-symlink text-accent me-2"></i>My Uploads</h4>
+                    <span class="badge bg-secondary-color rounded-pill">{{ uploads | length }} File(s)</span>
+                </div>
+                <div class="card-body p-4">
+                    {% if uploads %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for item in uploads %}
+                                <div class="upload-item bg-dark-tile p-3 rounded border border-secondary d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="upload-type-icon text-accent fs-3">
+                                            {% if item.file_type == 'image' %}
+                                                <i class="bi bi-file-earmark-image"></i>
+                                            {% elif item.file_type == 'pdf' %}
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            {% else %}
+                                                <i class="bi bi-file-earmark-text"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <span class="text-white d-block fw-medium text-break">{{ item.original_name }}</span>
+                                            <span class="text-muted small font-monospace d-block">
+                                                {{ item.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }} | Type: {{ item.file_type | upper }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <a href="{{ url_for('upload.serve_file', filename=item.filename) }}" class="btn btn-sm btn-outline-light rounded-pill px-3" target="_blank">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i> View/Open
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-folder-x fs-1 d-block mb-3 text-secondary-color"></i>
+                            <p class="mb-0">You haven't uploaded any documents yet. Select a file on the left to start.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

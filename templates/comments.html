@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Comments Feed - cysecvulTN OWASP Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- New Comment Form -->
+        <div class="col-lg-5">
+            <div class="card glass-card border-glow fade-in sticky-lg-top" style="top: 100px; z-index: 10;">
+                <div class="card-header bg-transparent border-secondary py-3">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-chat-left-dots text-accent me-2"></i>Post Comment</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('main.comments') }}" method="POST" class="needs-validation" id="commentForm" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <div class="mb-4">
+                            <label for="content" class="form-label text-muted">Your Comment</label>
+                            <textarea class="form-control bg-dark-input border-secondary text-white" id="content" name="content" rows="6" placeholder="Share your feedback, report an issue, or say hello..." style="resize: none;" required></textarea>
+                            <div class="invalid-feedback">Comment content cannot be empty.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-accent font-outfit shadow-accent py-3">
+                                <i class="bi bi-send-fill me-1"></i> Submit Post
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments Feed -->
+        <div class="col-lg-7">
+            <div class="card glass-card fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-card-list text-accent me-2"></i>Public Feed</h4>
+                    <span class="badge bg-secondary-color rounded-pill">{{ comments | length }} Comment(s)</span>
+                </div>
+                <div class="card-body p-4">
+                    {% if comments %}
+                        <div class="comments-list d-flex flex-column gap-3">
+                            {% for comment in comments %}
+                                <div class="comment-item bg-dark-tile p-3 rounded border border-secondary">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="avatar-sm bg-accent-soft text-accent rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                                {{ comment.user.username[0] | upper }}
+                                            </div>
+                                            <div>
+                                                <span class="text-white fw-medium">{{ comment.user.username }}</span>
+                                                <span class="badge role-badge {{ 'bg-admin' if comment.user.is_admin() else 'bg-user' }} ms-1" style="font-size: 0.65rem; padding: 1px 4px;">
+                                                    {{ comment.user.role }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small font-monospace">{{ comment.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+                                    </div>
+                                    <!-- Stored XSS Lab: Render content raw (safe filter) in vulnerable mode -->
+                                    <div class="comment-body text-secondary-color" style="white-space: pre-wrap;">{% if session.get('lab_vulnerable', True) %}{{ comment.content | safe }}{% else %}{{ comment.content }}{% endif %}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-chat-square-quote fs-1 d-block mb-3 text-secondary-color"></i>
+                            <p class="mb-0">No comments have been posted yet. Be the first to start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

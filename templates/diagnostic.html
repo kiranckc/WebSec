@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Network Diagnostics - cysecvulTN Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card border-glow fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-terminal text-accent me-2"></i>Network Diagnostics Utility</h4>
+                    <span class="badge bg-secondary rounded-pill font-monospace">ping</span>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <p class="text-muted">Test connection latency to external host nodes using the local ping command wrapper.</p>
+                    
+                    <form action="{{ url_for('main.diagnostic') }}" method="POST" class="mb-4">
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <div class="row g-3">
+                            <div class="col-md-9">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark-input border-secondary text-muted"><i class="bi bi-globe"></i></span>
+                                    <input type="text" class="form-control bg-dark-input border-secondary text-white font-monospace" name="ip_address" placeholder="e.g. 127.0.0.1" value="{{ ip_address or '' }}" required autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-accent w-100 font-outfit shadow-accent py-2">
+                                    Run Ping
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {% if output %}
+                        <h5 class="text-white mb-2">Diagnostic Console Output</h5>
+                        <pre class="bg-dark-tile p-4 rounded border border-secondary text-success font-monospace text-wrap" style="max-height: 400px; overflow-y: auto;">{{ output }}</pre>
+                    {% endif %}
+                    
+                    <div class="alert alert-info border border-info bg-dark-alert mt-4 mb-0" role="alert">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+                            <div>
+                                <h6 class="alert-heading text-white fw-bold mb-1">A05 Command Injection Lab Context</h6>
+                                <p class="mb-0 small text-muted">
+                                    <strong>Vulnerable Mode:</strong> User input is concatenated directly into system command strings (`ping {input}`) and executed using a shell. Inject commands like `127.0.0.1 && dir`. <br>
+                                    <strong>Secure Mode:</strong> Rejects commands violating IP validation regex and executes command binaries directly without shell interpreters.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

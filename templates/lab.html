@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+
+{% block title %}OWASP Top 10 Lab Guide - cysecvulTN{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8">
+            <h1 class="font-outfit text-white fw-bold display-5 mb-2">OWASP Top 10 <span class="text-gradient">2025 Training Lab</span></h1>
+            <p class="text-muted mb-0">Learn how vulnerabilities occur, how to exploit them locally, and how to implement robust secure defenses.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="card glass-card p-3 d-inline-block border-glow text-start">
+                <span class="text-muted small d-block mb-1">Current State Mode</span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill {% if session.get('lab_vulnerable', True) %}bg-danger shadow-admin-sm{% else %}bg-success shadow-user-sm{% endif %} px-3 py-2 font-outfit">
+                        {% if session.get('lab_vulnerable', True) %}VULNERABLE MODE{% else %}SECURE MODE{% endif %}
+                    </span>
+                    <form action="{{ url_for('lab.toggle') }}" method="POST" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+                        <button type="submit" class="btn btn-sm btn-accent rounded-pill px-3 font-outfit">
+                            <i class="bi bi-shuffle me-1"></i> Switch Mode
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accordion Guide for OWASP Top 10 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="accordion custom-accordion" id="owaspAccordion">
+                
+                <!-- A01: Broken Access Control -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA01">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA01" aria-expanded="false" aria-controls="collapseA01">
+                            <span class="badge bg-admin me-2">A01:2025</span> Broken Access Control
+                        </button>
+                    </h2>
+                    <div id="collapseA01" class="accordion-collapse collapse" aria-labelledby="headingA01" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Access control enforces policy such that users cannot act outside of their intended permissions. Failures typically lead to unauthorized information disclosure, modification, or destruction of data.</p>
+                            
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Insecure Direct Object Reference (IDOR)</strong>: Standard users can access other profiles by changing the ID in the URL structure.</li>
+                                <li><strong>Missing Function Level Authorization</strong>: Non-admin users can access the administrative dashboard bypass endpoints.</li>
+                                <li><strong>Privilege Escalation (Admin Bypass)</strong>: Profile editor form parameters accept arbitrary role additions (`role=Admin`), upgrading basic users to administrators.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li>Register and login as a standard user (e.g. `alice`).</li>
+                                <li><strong>IDOR</strong>: Navigate to `http://127.0.0.1:5000/profile/1` or `/profile/2` directly to view details of other accounts.</li>
+                                <li><strong>Missing Authorization</strong>: Access `http://127.0.0.1:5000/admin` directly. In vulnerable mode, you will view administrative logs and user details.</li>
+                                <li><strong>Admin Bypass</strong>: Navigate to Edit Profile. Inspect page or intercept request to append a form key-value pair `role=Admin` during post.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Enforce strict user ownership checks (`current_user.id == requested_id`) on profile routes, protect admin controller routes with role-enforcement decorators (`@admin_required`), and filter role attributes from being modified by standard profile forms.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A02: Security Misconfiguration -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA02">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA02" aria-expanded="false" aria-controls="collapseA02">
+                            <span class="badge bg-admin me-2">A02:2025</span> Security Misconfiguration
+                        </button>
+                    </h2>
+                    <div id="collapseA02" class="accordion-collapse collapse" aria-labelledby="headingA02" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Security misconfiguration can happen when security settings are optimized incorrectly or not defined, leaving defaults or excessive detail open to auditors.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Debug Mode</strong>: Activating debug tools exposes interactive Werkzeug console pins and detailed file paths to attackers.</li>
+                                <li><strong>Missing Headers</strong>: Missing HTTP security headers like CSP or X-Frame-Options enables clickjacking and iframe hijacking.</li>
+                                <li><strong>Directory Listing Simulation</strong>: Accessing the uploads folder directly without index controls lists all server-stored files.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li><strong>Directory Listing</strong>: Navigate to `http://127.0.0.1:5000/uploads/`. In vulnerable mode, the app lists all files uploaded in the repository.</li>
+                                <li><strong>Missing Security Headers</strong>: Inspect network headers in browser developer tools (F12) to verify the absence of security configurations like `Content-Security-Policy`.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Disable debug tools on public production scripts, inject robust security headers via an `after_request` handler, and block direct directory indexing by returning a 403 Forbidden on folder queries.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A03: Software and Data Integrity Failures -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA03">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA03" aria-expanded="false" aria-controls="collapseA03">
+                            <span class="badge bg-admin me-2">A03:2025</span> Software Supply Chain
+                        </button>
+                    </h2>
+                    <div id="collapseA03" class="accordion-collapse collapse" aria-labelledby="headingA03" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Vulnerabilities related to the use of third-party software packages and JS libraries without validation of safety status or integrity signatures.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Vulnerable Client JS Library</strong>: In vulnerable mode, the application imports an outdated version of jQuery (v2.2.4) containing known prototype pollution and cross-site scripting vulnerabilities.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <p>Inspect the page source in Vulnerable Mode. Note that jQuery 2.2.4 is fetched from a public CDN. An attacker could leverage known CVEs in jQuery (e.g. CVE-2015-9251) to execute arbitrary scripting payloads.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Keep dependencies updated. In Secure Mode, the application uses updated modern libraries or whitelists secure versions of scripts with Subresource Integrity (SRI) hashes.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A04: Cryptographic Failures -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA04">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA04" aria-expanded="false" aria-controls="collapseA04">
+                            <span class="badge bg-admin me-2">A04:2025</span> Cryptographic Failures
+                        </button>
+                    </h2>
+                    <div id="collapseA04" class="accordion-collapse collapse" aria-labelledby="headingA04" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Inadequate protection of sensitive data in transit or at rest, such as using weak algorithms (e.g., MD5/SHA1) or exposing plain secrets.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Weak Password Hashing</strong>: Storing passwords using MD5 instead of secure multi-round salting functions.</li>
+                                <li><strong>Plaintext Secrets</strong>: Exposing plaintext credentials or internal API tokens in codebase configuration parameters.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li><strong>Weak Hashing</strong>: Switch the lab to Vulnerable Mode and register a new user. Inspect the `database.db` users table. Note the password hash starts with `md5:`. MD5 hashes can be instantly cracked using public lookup databases.</li>
+                                <li><strong>Plaintext Secrets</strong>: Open `config.py`. Note the hardcoded `LAB_PLAINTEXT_API_KEY` parameter.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Use robust hashing algorithms like PBKDF2/scrypt, and isolate key tokens inside system environment variables instead of hardcoding them inside code configuration structures.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A05: Injection -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA05">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA05" aria-expanded="false" aria-controls="collapseA05">
+                            <span class="badge bg-admin me-2">A05:2025</span> Injection
+                        </button>
+                    </h2>
+                    <div id="collapseA05" class="accordion-collapse collapse" aria-labelledby="headingA05" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Injection occurs when untrusted user data is sent to an interpreter as part of a command or query, hijacking the execution flow.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>SQL Injection (SQLi)</strong>: Raw concatenated database query on search inputs enables arbitrary database extraction.</li>
+                                <li><strong>Stored XSS</strong>: Allowing HTML tags in comment posts triggers code execution for every user viewing the feed.</li>
+                                <li><strong>Reflected XSS</strong>: Search query text parameters are rendered directly into the HTML body without validation.</li>
+                                <li><strong>DOM XSS</strong>: Client-side JS reads `location.hash` and writes it to the DOM using `document.write()`.</li>
+                                <li><strong>Command Injection</strong>: Operating system shell commands executed on ping diagnostics inputs.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li><strong>SQL Injection</strong>: Navigate to Search. Submit the query: `' UNION SELECT id, password_hash, role FROM users --`. In vulnerable mode, password hashes are dumped into the user list.</li>
+                                <li><strong>Stored XSS</strong>: Go to Comments. Post a comment: `<script>alert('xss')</script>`. The alert fires on reload.</li>
+                                <li><strong>Reflected XSS</strong>: Request the search URL: `http://127.0.0.1:5000/search?q=<script>alert('reflected')</script>`.</li>
+                                <li><strong>DOM XSS</strong>: Append a script hash to the search page: `http://127.0.0.1:5000/search#<img src=x onerror=alert('dom')>`.</li>
+                                <li><strong>Command Injection</strong>: Go to Diagnostics. Input `127.0.0.1 && dir`. The command outputs the file directory details.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Use parameterized APIs (such as SQLAlchemy ORM) to avoid SQL injection, default to Jinja HTML auto-escaping for XSS protection, validate network input strings against strict IP regex patterns, and execute subprocesses without `shell=True` arguments.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A06: Insecure Design -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA06">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA06" aria-expanded="false" aria-controls="collapseA06">
+                            <span class="badge bg-admin me-2">A06:2025</span> Insecure Design
+                        </button>
+                    </h2>
+                    <div id="collapseA06" class="accordion-collapse collapse" aria-labelledby="headingA06" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Flaws related to safety architecture, business logic errors, and insecure workflow designs rather than codification errors.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Weak Password Reset</strong>: A recovery page `/reset-password` that authenticates users using static questions or accepts empty values.</li>
+                                <li><strong>Business Logic Flaw</strong>: Transfer logic accepting negative values to siphon funds into the sender's account.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li><strong>Business Logic</strong>: Navigate to Transfer. Select `alice` and input `-500` as the amount. In vulnerable mode, your balance increases by $500, while Alice's balance drops.</li>
+                                <li><strong>Weak Reset</strong>: Go to Password Reset. Choose a user, and answer the static color question with a blank string or easily guessable query.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Implement comprehensive parameter validation (e.g. check that amount is strictly positive) and enforce strong multi-factor validation flows for password recovery operations.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A07: Identification and Authentication Failures -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA07">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA07" aria-expanded="false" aria-controls="collapseA07">
+                            <span class="badge bg-admin me-2">A07:2025</span> Authentication Failures
+                        </button>
+                    </h2>
+                    <div id="collapseA07" class="accordion-collapse collapse" aria-labelledby="headingA07" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Failures in establishing user identity, validating strong passwords, or handling secure sessions correctly.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Username Enumeration</strong>: Login errors disclosing whether a username exists ("Username not found" vs "Incorrect password").</li>
+                                <li><strong>Weak Password Policy</strong>: Registration permitting insecure 1-character password inputs.</li>
+                                <li><strong>Session Fixation</strong>: Reusing session tokens across authentication changes.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <ol>
+                                <li><strong>Enumeration</strong>: Submit a random username on `/login`. Note the message "Invalid username". Submit `admin` with a bad password. Note the message changes to "Incorrect password", disclosing the user exists.</li>
+                                <li><strong>Password Policy</strong>: Register a new user with a password of `1`. The form accepts the submission.</li>
+                            </ol>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Provide generic login warning notifications, enforce password complexity rules (length >= 8, etc.), and rotate session identifiers on login using Flask-Login capabilities.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A08: Software and Data Integrity Failures -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA08">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA08" aria-expanded="false" aria-controls="collapseA08">
+                            <span class="badge bg-admin me-2">A08:2025</span> Software & Data Integrity
+                        </button>
+                    </h2>
+                    <div id="collapseA08" class="accordion-collapse collapse" aria-labelledby="headingA08" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Failures in code integrity, such as deserializing user-supplied content without security validation, causing Remote Code Execution.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Unsafe Deserialization</strong>: Accepting serialized pickle payloads from standard import inputs.</li>
+                                <li><strong>Insecure Update Simulation</strong>: Fetching update packages without verification signatures.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <p>Go to the Settings Import section. In vulnerable mode, submitting a base64 encoded Python Pickle object triggers automatic server-side command execution. For example, encoding a custom `__reduce__` exploit class executes code on the host server.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Use safe serialization standards like JSON (`json.loads`) instead of execution-prone formats like Python Pickle.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A09: Security Logging and Monitoring Failures -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA09">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA09" aria-expanded="false" aria-controls="collapseA09">
+                            <span class="badge bg-admin me-2">A09:2025</span> Logging Failures
+                        </button>
+                    </h2>
+                    <div id="collapseA09" class="accordion-collapse collapse" aria-labelledby="headingA09" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Lack of logging, inadequate monitoring, and poor auditing policies prevent security teams from detecting intrusions or tracking malicious user movements.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Missing Audit Logs</strong>: In vulnerable mode, the application bypasses writing records to the `AuditLog` table during transfers, edits, and uploads. Security audits are blinded.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <p>Perform several transfers and profile updates in Vulnerable Mode. Access the Admin Panel (as Admin). Note that the System Audit Logs tab remains empty, showing no logs were written.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Enforce logging calls across all state changes, logging IP address, user identity, action details, and timestamps to ensure post-incident investigations have complete visibility.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A10: Server-Side Request Forgery / Exceptional Conditions -->
+                <div class="accordion-item glass-card mb-3">
+                    <h2 class="accordion-header" id="headingA10">
+                        <button class="accordion-button collapsed font-outfit text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseA10" aria-expanded="false" aria-controls="collapseA10">
+                            <span class="badge bg-admin me-2">A10:2025</span> Exceptional Condition Mishandling
+                        </button>
+                    </h2>
+                    <div id="collapseA10" class="accordion-collapse collapse" aria-labelledby="headingA10" data-bs-parent="#owaspAccordion">
+                        <div class="accordion-body p-4 text-secondary-color">
+                            <h5 class="text-white mb-2">Description</h5>
+                            <p>Exposing detailed stack traces, internal paths, and variables to the user during application crashes or server-side errors.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Risks & Simulations in Lab</h5>
+                            <ul>
+                                <li><strong>Traceback Error Disclosure</strong>: Displaying raw Python exceptions directly in the browser during crashes.</li>
+                            </ul>
+
+                            <h5 class="text-white mb-2 mt-4">Exploitation Walkthrough</h5>
+                            <p>Visit the test crash URL: `http://127.0.0.1:5000/test-error`. In vulnerable mode, you will view the complete system traceback, exposing internal server code structure, imports, and variables.</p>
+
+                            <h5 class="text-white mb-2 mt-4">Secure Implementation</h5>
+                            <p>Register custom error handles (`@app.errorhandler(500)`) rendering a generic, clean fallback interface, while preserving trace logs in internal server files.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+<!-- Persistent Hacker Operations Center Navigation Sidebar -->
+<div class="cyber-sidebar">
+    <div class="sidebar-header">
+        <a class="sidebar-brand" href="{{ url_for('main.home') }}">
+            <span class="brand-icon me-2"><i class="bi bi-shield-lock-fill text-cyber"></i></span>
+            <span class="brand-text font-cyber">cysec<span class="text-cyber">vulTN</span></span>
+        </a>
+    </div>
+    
+    <ul class="sidebar-menu">
+        <li class="sidebar-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+            <a href="{{ url_for('main.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> DASHBOARD
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'lab.index' %}active{% endif %}">
+            <a href="{{ url_for('lab.index') }}">
+                <i class="bi bi-journal-code"></i> LABS_GUIDE
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'main.search' %}active{% endif %}">
+            <a href="{{ url_for('main.search') }}">
+                <i class="bi bi-search"></i> SEARCH_USERS
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'main.comments' %}active{% endif %}">
+            <a href="{{ url_for('main.comments') }}">
+                <i class="bi bi-chat-text"></i> COMMENTS_FEED
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'transfer.transfer' %}active{% endif %}">
+            <a href="{{ url_for('transfer.transfer') }}">
+                <i class="bi bi-cash-coin"></i> MONEY_TRANSFER
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'upload.upload' %}active{% endif %}">
+            <a href="{{ url_for('upload.upload') }}">
+                <i class="bi bi-file-earmark-arrow-up"></i> FILE_UPLOAD
+            </a>
+        </li>
+        
+        {% if current_user.is_authenticated and (current_user.is_admin() or session.get('lab_vulnerable', True)) %}
+        <li class="sidebar-item {% if request.endpoint == 'admin.index' %}active{% endif %}">
+            <a href="{{ url_for('admin.index') }}" class="text-accent-cyber">
+                <i class="bi bi-shield-shaded"></i> ADMIN_PANEL
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="sidebar-item {% if request.endpoint == 'main.import_settings' %}active{% endif %}">
+            <a href="{{ url_for('main.import_settings') }}">
+                <i class="bi bi-database-fill-up"></i> SETTINGS_IMPORT
+            </a>
+        </li>
+        <li class="sidebar-item {% if request.endpoint == 'main.update_check' %}active{% endif %}">
+            <a href="{{ url_for('main.update_check') }}">
+                <i class="bi bi-arrow-repeat"></i> SYSTEM_UPDATES
+            </a>
+        </li>
+    </ul>
+
+    <!-- Operator details widget -->
+    <div class="sidebar-operator-card">
+        <div class="operator-info">
+            <div class="operator-avatar {{ 'admin-avatar' if current_user.is_admin() else '' }}">
+                {{ current_user.username[0] | upper }}
+            </div>
+            <div class="operator-details">
+                <span class="name">{{ current_user.username }}</span>
+                <span class="role {{ 'admin-role' if current_user.is_admin() else '' }}">{{ current_user.role }}</span>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="text-accent ms-auto" title="Disconnect Operator Link">
+                <i class="bi bi-box-arrow-right fs-5"></i>
+            </a>
+        </div>
+    </div>
+</div>

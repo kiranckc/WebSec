@@ -1,0 +1,145 @@
+/*
+ * terminal.css - Styling for the Secure Access Terminal password gate and embedded widgets
+ */
+
+.terminal-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.terminal-box {
+    max-width: 800px;
+    width: 100%;
+    background: rgba(5, 8, 13, 0.95);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0 25px rgba(0, 255, 157, 0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 550px;
+    backdrop-filter: blur(10px);
+}
+
+.terminal-header {
+    background: rgba(12, 17, 23, 0.9);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-cyber);
+    font-size: 0.8rem;
+    color: var(--primary);
+    letter-spacing: 1px;
+}
+
+.terminal-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.terminal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #475569;
+}
+
+.terminal-dot.red { background: var(--accent); }
+.terminal-dot.yellow { background: #eab308; }
+.terminal-dot.green { background: var(--primary); }
+
+.terminal-body {
+    flex-grow: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    color: var(--primary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.terminal-prompt-symbol {
+    color: var(--secondary);
+    font-weight: 700;
+}
+
+.terminal-input-field {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    flex-grow: 1;
+    caret-color: var(--primary);
+}
+
+/* Boot sequences lists */
+.boot-log-line {
+    display: block;
+    margin-bottom: 3px;
+    opacity: 0;
+    transform: translateY(4px);
+    animation: bootFadeIn 0.3s ease forwards;
+}
+
+@keyframes bootFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.boot-log-line.warning {
+    color: #eab308;
+}
+
+.boot-log-line.danger {
+    color: var(--accent);
+}
+
+.boot-log-line.success {
+    color: var(--secondary);
+}
+
+/* Matrix characters text stream grid inside cards */
+.embed-terminal-widget {
+    background: #020305;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--primary);
+    overflow: hidden;
+    position: relative;
+}
+
+.embed-terminal-header {
+    background: rgba(12, 17, 23, 0.9);
+    border-bottom: 1px dashed var(--border-color);
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.embed-terminal-content {
+    height: 150px;
+    overflow-y: auto;
+    padding: 8px;
+    line-height: 1.4;
+}

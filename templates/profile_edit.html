@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - cysecvulTN OWASP Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card glass-card border-glow fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center">
+                    <a href="{{ url_for('main.profile') }}" class="btn btn-sm btn-link text-muted me-2 p-0 fs-4 hover-accent"><i class="bi bi-arrow-left-short"></i></a>
+                    <h4 class="font-outfit text-white fw-semibold mb-0">Update Profile Details</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form action="{{ url_for('main.profile_edit') }}" method="POST" class="needs-validation" id="profileForm" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <!-- Full Name -->
+                        <div class="mb-4">
+                            <label for="full_name" class="form-label text-muted">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-input border-secondary text-muted"><i class="bi bi-person-bounding-box"></i></span>
+                                <input type="text" class="form-control bg-dark-input border-secondary text-white" id="full_name" name="full_name" placeholder="Enter your full name" value="{{ profile.full_name or '' }}" autocomplete="off">
+                            </div>
+                            <div class="form-text text-secondary-color small">Your display name on the platform.</div>
+                        </div>
+
+                        <!-- Bio -->
+                        <div class="mb-4">
+                            <label for="bio" class="form-label text-muted">Biography</label>
+                            <textarea class="form-control bg-dark-input border-secondary text-white" id="bio" name="bio" rows="4" placeholder="Tell us about yourself..." style="resize: none;">{{ profile.bio or '' }}</textarea>
+                            <div class="form-text text-secondary-color small">Brief description of your role or goals.</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <a href="{{ url_for('main.profile') }}" class="btn btn-outline-secondary px-4 py-2 rounded-pill">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-accent px-5 py-2 rounded-pill font-outfit shadow-accent">
+                                <i class="bi bi-save2 me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

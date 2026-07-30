@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Money Transfer - cysecvulTN OWASP Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Transfer Panel -->
+        <div class="col-lg-5">
+            <div class="card glass-card border-glow fade-in sticky-lg-top" style="top: 100px; z-index: 10;">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-send text-accent me-2"></i>Send Funds</h4>
+                    <span class="text-accent font-monospace small">Bal: ${{ "%.2f"|format(current_user.balance) }}</span>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('transfer.transfer') }}" method="POST" class="needs-validation" id="transferForm" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                        <!-- Recipient Dropdown -->
+                        <div class="mb-4">
+                            <label for="recipient" class="form-label text-muted">Select Recipient</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-input border-secondary text-muted"><i class="bi bi-person-fill"></i></span>
+                                <select class="form-select bg-dark-input border-secondary text-white dropdown-dark" id="recipient" name="recipient" required>
+                                    <option value="" disabled selected>Select user...</option>
+                                    {% for rec in recipients %}
+                                        <option value="{{ rec.username }}">{{ rec.username }} ({{ rec.role }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="invalid-feedback">Please select a recipient.</div>
+                        </div>
+
+                        <!-- Amount Input -->
+                        <div class="mb-4">
+                            <label for="amount" class="form-label text-muted">Amount ($)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark-input border-secondary text-muted"><i class="bi bi-currency-dollar"></i></span>
+                                <input type="number" step="0.01" min="0.01" class="form-control bg-dark-input border-secondary text-white" id="amount" name="amount" placeholder="0.00" required>
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid amount.</div>
+                            <div class="form-text text-secondary-color small">Ensure you have sufficient balance. Negative or zero values are rejected.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-accent font-outfit shadow-accent py-3">
+                                <i class="bi bi-cash-coin me-1"></i> Send Transfer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="col-lg-7">
+            <div class="card glass-card fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <h4 class="font-outfit text-white fw-semibold mb-0"><i class="bi bi-clock-history text-accent me-2"></i>Transfer History</h4>
+                    <span class="badge bg-secondary-color rounded-pill">{{ history | length }} Transaction(s)</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if history %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover mb-0 align-middle">
+                                <thead>
+                                    <tr class="text-muted small">
+                                        <th scope="col" class="ps-4">Timestamp</th>
+                                        <th scope="col">Direction</th>
+                                        <th scope="col">Partner</th>
+                                        <th scope="col" class="pe-4 text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for tx in history %}
+                                        {% set is_sender = (tx.sender_id == current_user.id) %}
+                                        <tr>
+                                            <td class="ps-4 font-monospace small text-muted">{{ tx.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</td>
+                                            <td>
+                                                {% if is_sender %}
+                                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1"><i class="bi bi-arrow-up-right me-1"></i>Sent</span>
+                                                {% else %}
+                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1"><i class="bi bi-arrow-down-left me-1"></i>Received</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-white fw-medium">
+                                                {{ tx.receiver.username if is_sender else tx.sender.username }}
+                                            </td>
+                                            <td class="pe-4 text-end fw-bold font-monospace {{ 'text-danger' if is_sender else 'text-success' }}">
+                                                {{ '-' if is_sender else '+' }}${{ "%.2f"|format(tx.amount) }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-credit-card-2-front fs-1 d-block mb-3 text-secondary-color"></i>
+                            <p class="mb-0">No transfers recorded yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Operator - cysecvulTN Lab{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="operator-panel locked" style="max-width: 550px;">
+        <div class="operator-form-pane">
+            <div class="text-center mb-4">
+                <div class="icon-header bg-accent-soft mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border-color); color: var(--primary);">
+                    <i class="bi bi-person-plus-fill fs-3"></i>
+                </div>
+                <h2 class="font-cyber text-white text-uppercase scramble-on-load">REGISTER NODE</h2>
+                <p class="form-subtext">CREATE NEW OPERATOR KEY VALUES IN SECURE DATABASE</p>
+            </div>
+
+            <form action="{{ url_for('auth.register') }}" method="POST" id="registerForm">
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label for="username" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[USER_ID / OPERATOR_NAME]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-person-fill"></i></span>
+                        <input type="text" class="form-control cyber-input" id="username" name="username" placeholder="Operator Name" required autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Role Selection -->
+                <div class="mb-3">
+                    <label for="role" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[PRIVILEGE_RING / SECURITY_LEVEL]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-shield-shaded"></i></span>
+                        <select class="form-select cyber-input" id="role" name="role" required style="background-color: var(--bg-dark);">
+                            <option value="User" selected>User (Standard Level)</option>
+                            <option value="Admin">Admin (Elevated Auditor Level)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label for="password" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[KEY_PASSCODE / UNLOCK_PHRASE]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-lock-fill"></i></span>
+                        <input type="password" class="form-control cyber-input" id="password" name="password" placeholder="Passcode (Min 8 chars in Secure Mode)" required>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-4">
+                    <label for="confirm_password" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[VERIFY_LOCK_KEY]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-shield-lock-fill"></i></span>
+                        <input type="password" class="form-control cyber-input" id="confirm_password" name="confirm_password" placeholder="Confirm passcode" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid mb-3">
+                    <button type="submit" class="cyber-btn">
+                        <i class="bi bi-person-plus-fill me-2"></i> Register Operator Node
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4 font-mono" style="font-size: 0.85rem;">
+                <span class="text-muted">Already registered? </span>
+                <a href="{{ url_for('auth.login') }}" class="text-cyber text-decoration-none fw-bold hover-underline">Login Operator</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Intercept passcode gate (ensure they didn't bypass the home gate)
+    if (sessionStorage.getItem('ops_gate_unlocked') !== 'true') {
+        window.location.href = '/';
+        return;
+    }
+});
+</script>
+{% endblock %}

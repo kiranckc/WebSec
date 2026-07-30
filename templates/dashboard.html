@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SOC Operations Center{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <!-- Top Telemetry Row -->
+    <div class="row g-4 mb-4">
+        
+        <!-- Live System Telemetry stats widget -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100">
+                <h5 class="font-cyber text-cyber mb-3"><i class="bi bi-cpu-fill me-2"></i>HOST_NODE_METRICS</h5>
+                <div class="system-stat-box gap-3">
+                    <!-- CPU -->
+                    <div>
+                        <div class="stat-label mb-1">
+                            <span>CPU_LOAD_VERIFY</span>
+                            <span id="cpuText" class="text-cyber">32%</span>
+                        </div>
+                        <div class="stat-bar-outer">
+                            <div id="cpuBarInner" class="stat-bar-inner" style="width: 32%;"></div>
+                        </div>
+                    </div>
+                    <!-- Memory -->
+                    <div>
+                        <div class="stat-label mb-1">
+                            <span>MEM_CACHE_ALLOC</span>
+                            <span id="memText" class="text-secondary">57%</span>
+                        </div>
+                        <div class="stat-bar-outer">
+                            <div id="memBarInner" class="stat-bar-inner" style="width: 57%; background-color: var(--secondary);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Level Warning Indicator -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100 accent-card">
+                <div class="threat-level-header">
+                    <span class="text-accent-cyber"><i class="bi bi-shield-fill-exclamation me-2"></i>OPS_THREAT_METRIC</span>
+                    <!-- Flash Critical if vulnerable mode is active -->
+                    {% if session.get('lab_vulnerable', True) %}
+                        <span class="threat-badge critical">VULN_EXPOSED</span>
+                    {% else %}
+                        <span class="threat-badge" style="background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary-glow);">SECURE_ACTIVE</span>
+                    {% endif %}
+                </div>
+                
+                <div class="threat-bar mb-3">
+                    <!-- If vulnerable, fill is high, if secure, fill is low -->
+                    <div class="threat-fill {{ 'severe' if session.get('lab_vulnerable', True) else '' }}" 
+                         style="width: {{ '85%' if session.get('lab_vulnerable', True) else '20%' }};"></div>
+                </div>
+                
+                <p class="text-muted small font-mono mb-0">
+                    {% if session.get('lab_vulnerable', True) %}
+                        WARNING: Security vulnerabilities are dynamically toggled ACTIVE. Intrusion endpoints are exposed on loopback address.
+                    {% else %}
+                        SYSTEM STATE: Remediated checks active. All input vectors parameterized and sanitization protocols verified.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Clock & Connection Link Details -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100">
+                <h5 class="font-cyber text-cyber mb-2"><i class="bi bi-activity me-2"></i>SECURE_TUNNEL_STATE</h5>
+                <div class="live-clock-widget mb-3" id="liveClockWidget">SYSTEM_TIME: LOADING...</div>
+                
+                <div class="font-mono small text-muted">
+                    <span class="d-block mb-1">TUNNEL_PROTO: <strong class="text-white">IP_SEC/TLS_1.3</strong></span>
+                    <span class="d-block mb-1">INTERFACE: <strong class="text-white">LOOPBACK (127.0.0.1)</strong></span>
+                    <span class="d-block">API_ENCRYPT: <strong class="text-cyber">AES-256-GCM</strong></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Middle Scan Graph & Realtime Logger -->
+    <div class="row g-4 mb-4">
+        
+        <!-- Live Traffic Timeline Chart -->
+        <div class="col-lg-7">
+            <div class="cyber-card p-4">
+                <h5 class="font-cyber text-cyber mb-3"><i class="bi bi-graph-up me-2"></i>OPERATIONAL_SCAN_TIMELINE</h5>
+                <div class="embed-chart-wrapper" style="height: 120px; position: relative;">
+                    <canvas id="activityChartCanvas" style="width: 100%; height: 120px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Ticking Security logs list -->
+        <div class="col-lg-5">
+            <div class="cyber-card p-4">
+                <h5 class="font-cyber text-cyber mb-3"><i class="bi bi-terminal me-2"></i>INTRUSION_FIREWALL_FEED</h5>
+                <div class="realtime-terminal-log" id="realtimeTerminalLog">
+                    <!-- Log entries filled by dashboard.js -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Operator Account & Module Grid -->
+    <div class="row g-4">
+        
+        <!-- Profile details widget -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 text-center">
+                <div class="profile-avatar-wrapper mb-3 position-relative d-inline-block">
+                    <div class="operator-avatar {{ 'admin-avatar' if current_user.is_admin() else '' }} mx-auto" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                        {{ current_user.username[0] | upper }}
+                    </div>
+                </div>
+                
+                <h4 class="font-cyber text-white mb-1">{{ current_user.username }}</h4>
+                <div class="font-mono text-cyber small mb-3">NODE_UID: #{{ current_user.id }} | BAL: ${{ "%.2f"|format(current_user.balance) }}</div>
+                
+                {% if current_user.profile.full_name %}
+                    <h6 class="text-white mb-2 font-cyber" style="font-size: 0.85rem;">{{ current_user.profile.full_name }}</h6>
+                {% endif %}
+                
+                <p class="text-muted small px-2 mb-4 font-mono">
+                    {% if current_user.profile.bio %}
+                        "{{ current_user.profile.bio }}"
+                    {% else %}
+                        <span class="fst-italic text-secondary">No operator bio profile synced.</span>
+                    {% endif %}
+                </p>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('main.profile_edit') }}" class="cyber-btn btn-sm w-100">
+                        Edit Operator Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid of modules -->
+        <div class="col-lg-8">
+            <div class="cyber-card p-4">
+                <h5 class="font-cyber text-cyber mb-4"><i class="bi bi-grid-3x3-gap-fill me-2"></i>EXPLOIT_LAB_MODULES</h5>
+                
+                <div class="row g-3">
+                    
+                    <!-- Search Module -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: rgba(5, 8, 13, 0.6); border: 1px solid var(--border-color);">
+                            <h6 class="text-white font-cyber mb-2"><i class="bi bi-search text-cyber me-2"></i>DB_SEARCH_SQLi</h6>
+                            <p class="text-muted small mb-3 font-mono" style="font-size: 0.75rem;">Simulate SQL injection and reflected XSS vulnerabilities.</p>
+                            <a href="{{ url_for('main.search') }}" class="cyber-btn py-1 px-3 btn-sm" style="font-size: 0.7rem;">Enter Module</a>
+                        </div>
+                    </div>
+
+                    <!-- Comments Module -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: rgba(5, 8, 13, 0.6); border: 1px solid var(--border-color);">
+                            <h6 class="text-white font-cyber mb-2"><i class="bi bi-chat-text text-cyber me-2"></i>COMMENTS_STORED_XSS</h6>
+                            <p class="text-muted small mb-3 font-mono" style="font-size: 0.75rem;">Simulate stored XSS rendering parameters in public logs.</p>
+                            <a href="{{ url_for('main.comments') }}" class="cyber-btn py-1 px-3 btn-sm" style="font-size: 0.7rem;">Enter Module</a>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Module -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: rgba(5, 8, 13, 0.6); border: 1px solid var(--border-color);">
+                            <h6 class="text-white font-cyber mb-2"><i class="bi bi-cash-coin text-cyber me-2"></i>TRANSFER_LOGIC</h6>
+                            <p class="text-muted small mb-3 font-mono" style="font-size: 0.75rem;">Expose business logic siphons and negative balance transactions.</p>
+                            <a href="{{ url_for('transfer.transfer') }}" class="cyber-btn py-1 px-3 btn-sm" style="font-size: 0.7rem;">Enter Module</a>
+                        </div>
+                    </div>
+
+                    <!-- Upload Module -->
+                    <div class="col-md-6">
+                        <div class="p-3 rounded" style="background: rgba(5, 8, 13, 0.6); border: 1px solid var(--border-color);">
+                            <h6 class="text-white font-cyber mb-2"><i class="bi bi-file-earmark-arrow-up text-cyber me-2"></i>FILE_UPLOAD_BYPASS</h6>
+                            <p class="text-muted small mb-3 font-mono" style="font-size: 0.75rem;">Test dangerous executable upload whitelists and directory listings.</p>
+                            <a href="{{ url_for('upload.upload') }}" class="cyber-btn py-1 px-3 btn-sm" style="font-size: 0.7rem;">Enter Module</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

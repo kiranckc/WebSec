@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Operator Login - cysecvulTN Lab{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <!-- Main Operator Panel -->
+    <div class="operator-panel locked row g-0">
+        
+        <!-- Left: Locked Hacker Mask & Log -->
+        <div class="col-md-5 operator-face-pane text-center">
+            <h5 class="font-cyber text-cyber mb-4" style="font-size: 0.9rem; letter-spacing: 2px;">SECURE CHANNEL LINK</h5>
+            
+            <div class="operator-mask-wrapper">
+                <svg class="hacker-face-svg" viewBox="0 0 100 100">
+                    <!-- Hood -->
+                    <path d="M15,80 C15,30 25,10 50,10 C75,10 85,30 85,80" stroke-linecap="round"/>
+                    <!-- Face Outline -->
+                    <path d="M30,50 Q30,80 50,85 Q70,80 70,50 C70,40 30,40 30,50 Z" fill="rgba(12, 17, 23, 0.9)"/>
+                    <!-- Eyebrows -->
+                    <path d="M38,45 Q44,40 48,46" stroke-linecap="round"/>
+                    <path d="M62,45 Q56,40 52,46" stroke-linecap="round"/>
+                    <!-- Eyes -->
+                    <polygon class="hacker-eyes" points="39,48 47,48 45,51 40,51"/>
+                    <polygon class="hacker-eyes" points="61,48 53,48 55,51 60,51"/>
+                    <!-- Mustache -->
+                    <path d="M38,68 Q50,63 62,68 C58,62 42,62 38,68 Z" fill="currentColor"/>
+                    <!-- Beard -->
+                    <polygon points="48,74 52,74 50,82" fill="currentColor"/>
+                </svg>
+            </div>
+            
+            <div class="decrypt-status-log text-start" id="decryptStatusLog">
+                <span class="status-log-line">CH_LINK >> CHANNEL: ENCRYPTED</span>
+                <span class="status-log-line">CH_LINK >> STATE: OPERATOR LOCK</span>
+            </div>
+        </div>
+        
+        <!-- Right: Login Form -->
+        <div class="col-md-7 operator-form-pane">
+            <h2 class="font-cyber text-white text-uppercase scramble-on-load">OPERATOR LOGIN</h2>
+            <p class="form-subtext">INPUT OPERATOR CREDENTIALS TO ACCESS OPERATIONS NETWORK</p>
+            
+            <form action="{{ url_for('auth.login') }}" method="POST" id="operatorLoginForm">
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+                <!-- Username -->
+                <div class="mb-4">
+                    <label for="username" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[USER_ID / OPERATOR_NAME]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-person-fill"></i></span>
+                        <input type="text" class="form-control cyber-input" id="username" name="username" placeholder="Operator ID" required autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label for="password" class="form-label text-muted font-mono" style="font-size: 0.8rem;">[DECRYPT_PASSCODE / LOCK_KEY]</label>
+                    <div class="input-group">
+                        <span class="input-group-text cyber-addon"><i class="bi bi-lock-fill"></i></span>
+                        <input type="password" class="form-control cyber-input" id="password" name="password" placeholder="Passcode" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid mb-3">
+                    <button type="submit" class="cyber-btn" id="loginBtn">
+                        <i class="bi bi-shield-lock-fill me-2"></i> Authenticate Link
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4 font-mono" style="font-size: 0.85rem;">
+                <span class="text-muted">New operator node? </span>
+                <a href="{{ url_for('auth.register') }}" class="text-cyber text-decoration-none fw-bold hover-underline">Register Node</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Failed intrusion popup -->
+<div class="access-denied-popup" id="errorPopup">
+    <h3>INTRUSION DETECTED</h3>
+    <p>ACCESS DENIED: Unauthorized operator credentials submitted.<br>Intrusion logs recorded by local security core.<br><strong class="text-accent-cyber">System lockdown warning threshold active.</strong></p>
+    <button class="cyber-btn cyber-btn-accent mt-3 btn-sm" onclick="document.getElementById('errorPopup').classList.remove('active')">Acknowledge</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Intercept passcode gate (ensure they didn't bypass the home gate)
+    if (sessionStorage.getItem('ops_gate_unlocked') !== 'true') {
+        window.location.href = '/';
+        return;
+    }
+
+    const form = document.getElementById('operatorLoginForm');
+    const panel = document.querySelector('.operator-panel');
+    const statusLog = document.getElementById('decryptStatusLog');
+    const mask = document.querySelector('.hacker-face-svg');
+    const errorPopup = document.getElementById('errorPopup');
+    
+    // Check if there was a login error flashed
+    const flashAlerts = document.querySelectorAll('.alert-danger');
+    if (flashAlerts.length > 0) {
+        // Trigger Wrong Login alarm/siren visual sequences on load
+        if (window.cyberAudio) {
+            // Play alarm sound
+            setTimeout(() => { window.cyberAudio.playAlarm(); }, 500);
+        }
+        
+        // Show intrusion warning popup
+        errorPopup.classList.add('active');
+        
+        // Shake operator panel
+        panel.classList.add('screen-shake');
+        
+        // Flash red
+        const flash = document.createElement('div');
+        flash.className = 'screen-red-flash';
+        document.body.appendChild(flash);
+        
+        statusLog.innerHTML = `<span class="status-log-line text-accent-cyber">CH_LINK >> INTRUSION PACKET RECEIVED</span>
+                               <span class="status-log-line text-accent-cyber">CH_LINK >> WARNING: WRONG CREDENTIALS LOGGED</span>`;
+        
+        setTimeout(() => {
+            panel.classList.remove('screen-shake');
+            flash.remove();
+        }, 500);
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Prevent multiple submits
+        const btn = document.getElementById('loginBtn');
+        btn.setAttribute('disabled', 'true');
+        btn.innerHTML = `<i class="fa fa-spinner fa-spin me-2"></i> Authenticating...`;
+
+        // Intercept log text
+        statusLog.innerHTML = `<span class="status-log-line text-cyan-cyber">CH_LINK >> Decrypting credentials...</span>`;
+        
+        if (window.cyberAudio) {
+            window.cyberAudio.playBeep();
+        }
+
+        // Animate Guy Fawkes SVG color transitioning with GSAP check
+        if (window.gsap) {
+            gsap.to(mask, {
+                duration: 0.6,
+                stroke: '#ff9d00',
+                onComplete: () => {
+                    statusLog.innerHTML += `<span class="status-log-line text-cyan-cyber">CH_LINK >> Verifying Identity...</span>`;
+                    gsap.to(mask, {
+                        duration: 0.6,
+                        stroke: '#eab308',
+                        onComplete: () => {
+                            statusLog.innerHTML += `<span class="status-log-line text-cyan-cyber">CH_LINK >> Establishing secure tunnel...</span>`;
+                            
+                            // Submit form programmatically after animations
+                            setTimeout(() => {
+                                form.submit();
+                            }, 400);
+                        }
+                    });
+                }
+            });
+        } else {
+            statusLog.innerHTML += `<span class="status-log-line text-cyan-cyber">CH_LINK >> Verifying Identity (Offline)...</span>`;
+            setTimeout(() => {
+                form.submit();
+            }, 600);
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Hacker Operations Center - Entry Gate{% endblock %}
+
+{% block content %}
+<div class="terminal-wrapper">
+    {% if current_user.is_authenticated %}
+        <div class="terminal-box" style="height: auto; max-width: 600px;">
+            <div class="terminal-header">
+                <div class="terminal-dots">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                </div>
+                <div>OPERATOR LINK ACTIVE</div>
+            </div>
+            <div class="terminal-body text-center py-5">
+                <i class="bi bi-shield-check-fill text-cyber display-3 d-block mb-4" style="filter: drop-shadow(0 0 10px var(--primary-glow));"></i>
+                <h3 class="font-cyber text-white mb-2">SECURE LINK CONFIRMED</h3>
+                <p class="text-muted font-mono mb-4">Operator session is active for user: <strong>{{ current_user.username }}</strong></p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('main.dashboard') }}" class="cyber-btn">
+                        Enter Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="terminal-box">
+            <div class="terminal-header">
+                <div class="terminal-dots">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                </div>
+                <div>SECURE ACCESS TERMINAL</div>
+            </div>
+            <div id="boot-terminal-body" class="terminal-body">
+                <!-- Boot logs will print here via unlock.js -->
+                
+                <div id="inputRowLine" class="terminal-input-row">
+                    <span class="terminal-prompt-symbol">SYS_BOOT >> ENTER ACCESS KEY:</span>
+                    <input type="password" id="accessKeyInput" class="terminal-input-field" disabled autocomplete="off">
+                    <span class="cursor-blink"></span>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    {% if not current_user.is_authenticated %}
+        <script src="{{ url_for('static', filename='js/unlock.js') }}"></script>
+    {% endif %}
+{% endblock %}

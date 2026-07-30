@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile - cysecvulTN OWASP Lab{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card glass-card border-glow fade-in">
+                <div class="card-header bg-transparent border-secondary py-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-sm btn-link text-muted me-2 p-0 fs-4 hover-accent"><i class="bi bi-arrow-left-short"></i></a>
+                        <h4 class="font-outfit text-white fw-semibold mb-0">User Profile</h4>
+                    </div>
+                    <a href="{{ url_for('main.profile_edit') }}" class="btn btn-accent btn-sm rounded-pill px-3">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                    </a>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="profile-avatar-wrapper mx-auto mb-3 position-relative">
+                            <div class="profile-avatar bg-gradient-glow text-white font-outfit">
+                                {{ current_user.username[0] | upper }}
+                            </div>
+                        </div>
+                        <h3 class="font-outfit text-white fw-bold mb-1">{{ current_user.username }}</h3>
+                        <span class="badge role-badge {{ 'bg-admin shadow-admin-sm' if current_user.is_admin() else 'bg-user shadow-user-sm' }} py-2 px-3">
+                            {{ current_user.role }}
+                        </span>
+                    </div>
+
+                    <hr class="border-secondary mb-4">
+
+                    <!-- Profile Details -->
+                    <div class="mb-4">
+                        <label class="form-label text-muted small uppercase">Full Name</label>
+                        <div class="p-3 bg-dark-tile rounded border border-secondary text-white">
+                            {{ profile.full_name or 'Not set' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted small uppercase">Biography</label>
+                        <div class="p-3 bg-dark-tile rounded border border-secondary text-white" style="min-height: 80px; white-space: pre-wrap;">
+                            {{ profile.bio or 'No biography details provided.' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted small uppercase">Last Active Login</label>
+                        <div class="p-3 bg-dark-tile rounded border border-secondary text-white font-monospace">
+                            {{ profile.last_login.strftime('%Y-%m-%d %H:%M:%S UTC') if profile.last_login else 'N/A' }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary py-2 rounded-pill">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
