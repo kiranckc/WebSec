@@ -1,3 +1,5 @@
+ for more details and login functionalities  go to details.txt
+
 # cysecvulTN - OWASP Top 10 2025 Lab (Secure Foundation)
 
 Welcome to **cysecvulTN**, a Python Flask-based educational lab platform designed to demonstrate OWASP Top 10 web application vulnerabilities and their secure remediations.
